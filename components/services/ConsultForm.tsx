@@ -7,6 +7,7 @@ import { LEAD_META_KEY } from "@/components/Tracking";
 import { CTA_LABEL, roleOptions, serviceOptions, site } from "@/content/site";
 import { consultSchema, fieldOrder, flattenErrors, type ConsultField } from "@/lib/consult-schema";
 import { track } from "@/lib/analytics";
+import { scrollToElement } from "@/lib/lenis";
 
 type Values = {
   pickupCity: string;
@@ -76,9 +77,17 @@ export function ConsultForm() {
     }
   }, []);
 
+  // Move focus to the result without a native scroll jump; Lenis glides there.
   useEffect(() => {
-    if (status.kind === "sent") sentRef.current?.focus();
-    if (status.kind === "failed") failRef.current?.focus();
+    if (status.kind === "sent" && sentRef.current) {
+      sentRef.current.focus({ preventScroll: true });
+      const section = document.getElementById("consult");
+      if (section) scrollToElement(section);
+    }
+    if (status.kind === "failed" && failRef.current) {
+      failRef.current.focus({ preventScroll: true });
+      scrollToElement(failRef.current, false, 220);
+    }
   }, [status]);
 
   function set<K extends keyof Values>(key: K, value: Values[K]) {
@@ -92,6 +101,13 @@ export function ConsultForm() {
     }
   }
 
+  function focusField(field: ConsultField | undefined) {
+    const el = field ? document.getElementById(id(field)) : null;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    scrollToElement(el, false, 200);
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (status.kind === "sending") return;
@@ -100,8 +116,7 @@ export function ConsultForm() {
     if (!parsed.success) {
       const fe = flattenErrors(parsed.error);
       setErrors(fe);
-      const first = fieldOrder.find((f) => fe[f]);
-      if (first) document.getElementById(id(first))?.focus();
+      focusField(fieldOrder.find((f) => fe[f]));
       return;
     }
     setErrors({});
@@ -133,8 +148,7 @@ export function ConsultForm() {
       if (data.error === "validation" && data.fields) {
         setStatus({ kind: "idle" });
         setErrors(data.fields);
-        const first = fieldOrder.find((f) => data.fields?.[f]);
-        if (first) document.getElementById(id(first))?.focus();
+        focusField(fieldOrder.find((f) => data.fields?.[f]));
         return;
       }
       setStatus({
