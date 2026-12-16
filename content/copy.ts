@@ -9,6 +9,31 @@ const size = site.facility.size;
 
 export const home = {
   h1: "Trucking and cross-docking in Calgary",
+  heroLabel: "Trucking · Cross-dock · Final mile",
+  quickStart: {
+    title: "Plan a load",
+    step: "Step 1 / 2",
+    submit: "Continue",
+    next: "Next: your name and contact details.",
+  },
+  /** Big numbers under the hero. Every value comes from site.ts. */
+  facts: [
+    { value: size.replace(" sq ft", ""), label: "sq ft cross-dock and storage" },
+    { value: String(site.founded), label: `Started in ${site.city}` },
+    { value: site.facility.area.split(" ")[0], label: `Industrial area, SE ${site.city}` },
+    { value: "Canada", label: "Final mile delivery" },
+  ],
+  what: {
+    label: "What we do",
+    title: "Move it. Dock it.",
+    more: "All services",
+  },
+  local: {
+    label: "Local pickup and delivery",
+    value: "5 tonne",
+    text: "Trucks with power tailgates, for addresses without a loading dock.",
+    href: "/services#local",
+  },
   hero: [
     {
       href: "/services#trucking",
@@ -29,7 +54,8 @@ export const home = {
   ],
   statement: "We run the trucks, the drivers and the dock, so your team can run the business.",
   process: {
-    label: "How it works",
+    label: "Process",
+    title: "How it works",
     steps: [
       {
         title: "Tell us the load",
@@ -51,6 +77,7 @@ export const home = {
   services: {
     label: "Services",
     title: "What we carry and how",
+    details: "Details",
     items: [
       {
         title: "Long haul and short haul",
@@ -77,7 +104,7 @@ export const home = {
         href: "/services#local",
       },
     ],
-    more: "See all services",
+    more: "All services",
   },
   uptime: {
     label: "Uptime",
@@ -87,7 +114,9 @@ export const home = {
 };
 
 export const cta = {
+  label: "Get started",
   title: "Have a load to move?",
+  callShort: "Call us",
   call: `Or call ${site.phone.display}`,
 };
 
@@ -167,7 +196,7 @@ export const services = {
   ],
   consult: {
     label: "Contact",
-    title: "Book a freight consult",
+    title: "Book a consult",
     line: "Tell us what you are moving and where. We will come back with a suggested setup.",
   },
 };

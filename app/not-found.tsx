@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <section className="theme-dark dots cut-br relative" style={{ ["--cut" as string]: "clamp(32px, 5vw, 72px)" }}>
-      <div className="wrap flex min-h-[80svh] flex-col justify-center pt-[calc(var(--nav-top)+var(--nav-h)+48px)] pb-24">
+    <section className="theme-dark relative">
+      <div className="wrap flex min-h-[80svh] flex-col justify-center pt-16 pb-24">
         <p className="label">Error 404</p>
         <h1 className="display t-hero mt-6 max-w-[14ch]">This page took a wrong turn.</h1>
         <p className="t-lead mt-8 max-w-[44ch] text-fg-muted">

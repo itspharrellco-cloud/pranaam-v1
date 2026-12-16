@@ -199,8 +199,7 @@ export function ConsultForm() {
       method="post"
       noValidate
       onSubmit={onSubmit}
-      className="bg-paper p-6 md:p-10 cut-br"
-      style={{ ["--cut" as string]: "32px" }}
+      className="rounded-card bg-paper p-6 md:p-10"
       aria-labelledby="consult-title"
     >
       <p className="text-sm text-muted">All fields are required unless marked optional.</p>

@@ -37,7 +37,7 @@ export function JumpLinks({ items }: { items: Item[] }) {
   }, [current]);
 
   return (
-    <nav aria-label="On this page" className="jump theme-light relative z-40 border-y border-line md:sticky md:top-[calc(var(--nav-top)+var(--nav-h)+8px)]">
+    <nav aria-label="On this page" className="jump theme-light relative z-40 border-y border-line md:sticky md:top-[var(--nav-h)]">
       <ul ref={listRef} className="wrap flex gap-1 overflow-x-auto [scrollbar-width:none] md:gap-2">
         {items.map((it) => {
           const active = current === it.id;

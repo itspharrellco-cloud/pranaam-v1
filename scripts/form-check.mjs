@@ -22,7 +22,7 @@ await page.addInitScript(() => {
 });
 await page.goto(base + "/services?utm_source=test&utm_campaign=qa#consult", { waitUntil: "networkidle" });
 const form = page.locator("#consult form");
-const submit = form.getByRole("button", { name: "Book a freight consult" });
+const submit = form.getByRole("button", { name: "Book a consult" });
 
 // 1. Empty submit
 await submit.click();

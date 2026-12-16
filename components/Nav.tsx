@@ -10,21 +10,21 @@ import { images } from "@/content/images";
 import { CTA_HREF, CTA_LABEL, nav, site } from "@/content/site";
 import { startScroll, stopScroll } from "@/lib/lenis";
 
-const COMPACT_AT = 80;
+const SCROLLED_AT = 8;
 
 export function Nav() {
   const pathname = usePathname();
-  const [compact, setCompact] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Narrow the bar after 80px of scroll; widen again at the top.
+  // Lift the bar with a shadow once the page scrolls under it.
   useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
-      setCompact(window.scrollY > COMPACT_AT);
+      setScrolled(window.scrollY > SCROLLED_AT);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -91,96 +91,103 @@ export function Nav() {
   const isCurrent = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className="nav" data-compact={compact ? "true" : "false"}>
-      <div className="nav__bar">
-        <Link href="/" className="nav__logo" aria-label={`${site.name}, home`}>
-          <Image
-            src={images.logo.src}
-            alt={images.logo.alt}
-            className="nav__logo-full"
-            sizes="160px"
-            preload
-            style={{ width: "auto" }}
-          />
-          <Image src={images.logoMark.src} alt="" className="nav__logo-mark" sizes="44px" style={{ width: 44 }} />
-        </Link>
-
-        <nav aria-label="Main" className="ml-auto hidden items-center lg:flex">
-          {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="nav__link"
-              aria-current={isCurrent(item.href) ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="theme-light hidden bg-transparent lg:block">
-          <ButtonLink href={CTA_HREF} size="sm" cta="nav">
-            {CTA_LABEL}
-          </ButtonLink>
+    <>
+      <div className="topbar">
+        <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
+          <p className="opacity-75">
+            {site.facility.area}, {site.city}, {site.region} · Since {site.founded}
+          </p>
+          <p className="hidden gap-5 sm:flex">
+            <a href={site.phone.href} data-cta="topbar-phone">
+              Call {site.phone.display}
+            </a>
+            <a href={site.whatsapp.href} target="_blank" rel="noopener noreferrer">
+              WhatsApp {site.whatsapp.display}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
         </div>
-
-        <button
-          ref={toggleRef}
-          type="button"
-          className="sq ml-auto lg:hidden"
-          style={{ background: "var(--ink)", color: "var(--paper)" }}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span className="sr-only">Menu</span>
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-            <path d="M2 6h16M2 14h16" stroke="currentColor" strokeWidth="2" />
-          </svg>
-        </button>
       </div>
 
-      {open && (
-        <div
-          id="mobile-menu"
-          ref={menuRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu"
-          className="theme-dark dots pointer-events-auto fixed inset-0 z-[60] flex flex-col overflow-y-auto"
-        >
-          <div className="flex items-center justify-between px-[var(--gutter)] pt-[calc(var(--nav-top)+14px)]">
-            <span className="label">Menu</span>
-            <button type="button" className="sq" onClick={() => close()}>
-              <span className="sr-only">Close menu</span>
-              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-                <path d="M2 2l14 14M16 2L2 16" stroke="currentColor" strokeWidth="2" />
-              </svg>
-            </button>
-          </div>
-          <nav aria-label="Mobile" className="mt-10 flex flex-col px-[var(--gutter)]">
-            {nav.map((item, i) => (
+      <header className="nav" data-scrolled={scrolled ? "true" : "false"}>
+        <div className="wrap nav__bar">
+          <Link href="/" className="nav__logo" aria-label={`${site.name}, home`}>
+            <Image src={images.logo.src} alt={images.logo.alt} sizes="160px" preload style={{ width: "auto" }} />
+          </Link>
+
+          <nav aria-label="Main" className="ml-auto hidden items-center gap-2 lg:flex">
+            {nav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => close(false)}
+                className="nav__link"
                 aria-current={isCurrent(item.href) ? "page" : undefined}
-                className="display flex items-baseline gap-4 border-b border-line-dark py-5 text-[clamp(2.5rem,10vw,4rem)] text-paper aria-[current=page]:text-yellow"
               >
-                <span className="mono text-xs text-muted-dark">0{i + 1}</span>
                 {item.label}
               </Link>
             ))}
           </nav>
-          <div className="mt-auto flex flex-col gap-6 px-[var(--gutter)] pt-10 pb-[max(32px,env(safe-area-inset-bottom))]">
-            <ButtonLink href={CTA_HREF} cta="mobile-menu">
+          <div className="hidden lg:block">
+            <ButtonLink href={CTA_HREF} size="sm" cta="nav">
               {CTA_LABEL}
             </ButtonLink>
-            <a href={site.phone.href} className="link w-fit text-muted-dark">
-              Call {site.phone.display}
-            </a>
           </div>
+
+          <button
+            ref={toggleRef}
+            type="button"
+            className="btn btn--outline btn--sm ml-auto lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((v) => !v)}
+          >
+            Menu
+          </button>
         </div>
-      )}
-    </header>
+
+        {open && (
+          <div
+            id="mobile-menu"
+            ref={menuRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            className="theme-dark fixed inset-0 z-[60] flex flex-col overflow-y-auto"
+          >
+            <div className="wrap flex h-[var(--nav-h)] items-center justify-between">
+              <span className="label label--plain">Menu</span>
+              <button type="button" className="sq sq--outline" onClick={() => close()}>
+                <span className="sr-only">Close menu</span>
+                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+                  <path d="M2 2l14 14M16 2L2 16" stroke="currentColor" strokeWidth="2" />
+                </svg>
+              </button>
+            </div>
+            <nav aria-label="Mobile" className="wrap mt-6 flex flex-col">
+              {nav.map((item, i) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => close(false)}
+                  aria-current={isCurrent(item.href) ? "page" : undefined}
+                  className="display flex items-baseline gap-4 border-b border-line-dark py-5 text-[clamp(2rem,9vw,3.5rem)] text-paper aria-[current=page]:text-purple-tint"
+                >
+                  <span className="mono text-xs text-muted-dark">0{i + 1}</span>
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="wrap mt-auto flex flex-col gap-6 pt-10 pb-[max(32px,env(safe-area-inset-bottom))]">
+              <ButtonLink href={CTA_HREF} size="lg" cta="mobile-menu">
+                {CTA_LABEL}
+              </ButtonLink>
+              <a href={site.phone.href} className="link w-fit text-muted-dark">
+                Call {site.phone.display}
+              </a>
+            </div>
+          </div>
+        )}
+      </header>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ScrambleLabel } from "@/components/motion/ScrambleLabel";
+import { Label } from "@/components/ui/Label";
 import { site } from "@/content/site";
 
 /*
@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <section className="theme-light">
-      <div className="wrap pt-[calc(var(--nav-top)+var(--nav-h)+clamp(56px,8vw,120px))] pb-[clamp(72px,10vw,160px)]">
-        <ScrambleLabel text="Privacy" />
+      <div className="wrap pt-[clamp(56px,8vw,120px)] pb-[clamp(72px,10vw,160px)]">
+        <Label text="Privacy" />
         <h1 className="display t-section mt-6">Privacy</h1>
         <div className="mt-10 max-w-[68ch] space-y-8 text-[1.0625rem]">
           <p className="t-lead text-muted">

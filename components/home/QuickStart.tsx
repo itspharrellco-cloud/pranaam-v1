@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useId, useRef, type FormEvent } from "react";
 import { Arrow } from "@/components/ui/ButtonLink";
-import { CTA_HREF, CTA_LABEL, serviceOptions } from "@/content/site";
+import { home } from "@/content/copy";
+import { CTA_HREF, serviceOptions } from "@/content/site";
 import { track } from "@/lib/analytics";
 
 export const QUICKSTART_KEY = "pranaam:quickstart";
@@ -38,41 +39,50 @@ export function QuickStart() {
     router.push(CTA_HREF);
   }
 
+  const q = home.quickStart;
   return (
-    <section className="theme-mist border-b border-line" aria-labelledby={`${id}-t`}>
-      <div className="wrap py-8 md:py-10">
-        <form action="/services" method="get" onSubmit={onSubmit} className="grid gap-4 md:grid-cols-2 md:items-end md:gap-5 lg:grid-cols-[1fr_1fr_1fr_auto]">
-          <h2 id={`${id}-t`} className="label md:col-span-2 lg:col-span-4">
-            Quick start
-          </h2>
-          <div className="field">
-            <label htmlFor={`${id}-p`} className="field__label">
-              Pickup city
-            </label>
-            <input ref={pickup} id={`${id}-p`} className="input" autoComplete="address-level2" />
-          </div>
-          <div className="field">
-            <label htmlFor={`${id}-d`} className="field__label">
-              Delivery city
-            </label>
-            <input ref={delivery} id={`${id}-d`} className="input" autoComplete="off" />
-          </div>
-          <div className="field">
-            <label htmlFor={`${id}-s`} className="field__label">
-              Service
-            </label>
-            <select ref={service} id={`${id}-s`} className="input" defaultValue="Not sure yet">
-              {serviceOptions.map((o) => (
-                <option key={o}>{o}</option>
-              ))}
-            </select>
-          </div>
-          <button type="submit" className="btn w-full md:w-auto">
-            <span>{CTA_LABEL}</span>
-            <Arrow className="btn__arrow" />
-          </button>
-        </form>
+    <form
+      action="/services"
+      method="get"
+      onSubmit={onSubmit}
+      aria-labelledby={`${id}-t`}
+      className="theme-light flex w-full flex-col gap-4 rounded-card p-6 sm:p-7 lg:max-w-[420px]"
+    >
+      <div className="flex items-baseline justify-between gap-3 border-b border-line pb-4">
+        <h2 id={`${id}-t`} className="text-xl font-bold">
+          {q.title}
+        </h2>
+        <span className="label label--plain">{q.step}</span>
       </div>
-    </section>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="field">
+          <label htmlFor={`${id}-p`} className="field__label">
+            Pickup city
+          </label>
+          <input ref={pickup} id={`${id}-p`} className="input" autoComplete="address-level2" />
+        </div>
+        <div className="field">
+          <label htmlFor={`${id}-d`} className="field__label">
+            Delivery city
+          </label>
+          <input ref={delivery} id={`${id}-d`} className="input" autoComplete="off" />
+        </div>
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-s`} className="field__label">
+          Service
+        </label>
+        <select ref={service} id={`${id}-s`} className="input" defaultValue="Not sure yet">
+          {serviceOptions.map((o) => (
+            <option key={o}>{o}</option>
+          ))}
+        </select>
+      </div>
+      <button type="submit" className="btn btn--lg mt-1 w-full">
+        <span>{q.submit}</span>
+        <Arrow className="btn__arrow" />
+      </button>
+      <p className="text-sm text-fg-muted">{q.next}</p>
+    </form>
   );
 }

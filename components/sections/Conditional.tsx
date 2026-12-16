@@ -1,4 +1,4 @@
-import { ScrambleLabel } from "@/components/motion/ScrambleLabel";
+import { Label } from "@/components/ui/Label";
 import { Frame } from "@/components/ui/Frame";
 import { site } from "@/content/site";
 
@@ -13,7 +13,7 @@ export function Testimonials() {
   return (
     <section className="theme-light section-y" aria-labelledby="testimonials-title">
       <div className="wrap">
-        <ScrambleLabel text="Customers" />
+        <Label text="Customers" />
         <h2 id="testimonials-title" className="display t-section mt-5">
           What customers say
         </h2>
@@ -40,7 +40,7 @@ export function Certifications({ theme = "light" }: { theme?: "light" | "mist" }
   return (
     <section className={`theme-${theme} section-y-sm`} aria-labelledby="certs-title">
       <div className="wrap">
-        <ScrambleLabel text="Certifications" />
+        <Label text="Certifications" />
         <h2 id="certs-title" className="sr-only">
           Certifications
         </h2>
