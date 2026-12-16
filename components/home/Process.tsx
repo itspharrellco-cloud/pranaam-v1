@@ -58,14 +58,14 @@ export function Process() {
               <li
                 key={s.title}
                 data-step
-                className="process__step grid grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] items-center gap-x-[clamp(24px,4vw,72px)] border-t border-line-dark py-12 first:border-t-0"
+                className="process__step"
               >
                 <span className="process__num mono self-start pt-3 text-sm text-muted-dark">0{i + 1}</span>
                 <div className="process__copy" data-step-copy>
                   <h3 className="display t-section">{s.title}</h3>
                   <p className="t-lead mt-6 max-w-[34ch] text-fg-muted">{s.text}</p>
                 </div>
-                <div className="process__media relative aspect-[4/3]" data-step-media>
+                <div className="process__media" data-step-media>
                   <Photo name={s.image} sizes="(min-width: 768px) 50vw, 100vw" cutSize={48} reveal={false} className="absolute inset-0 h-full" />
                 </div>
               </li>

@@ -150,6 +150,7 @@ html.lenis body {
    Type
    ------------------------------------------------------------------ */
 .display {
+  text-wrap: balance;
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -162,6 +163,7 @@ html.lenis body {
   font-size: clamp(2rem, 1.45rem + 2.6vw, 3.5rem);
 }
 .t-statement {
+  text-wrap: pretty;
   font-size: clamp(1.75rem, 1.3rem + 2.1vw, 3rem);
   font-family: var(--font-display);
   font-weight: 600;
@@ -711,6 +713,22 @@ html.js .acc__panel[data-open="false"] {
 .process__bar {
   display: none;
 }
+/* List mode (no JS, reduced motion): one row per step */
+.process__step {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  column-gap: clamp(24px, 4vw, 72px);
+  padding-block: 48px;
+  border-top: 1px solid var(--line-dark);
+}
+.process__step:first-child {
+  border-top: 0;
+}
+.process__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+}
 .process:not(.is-staged) .process__head {
   padding-top: clamp(72px, 10vw, 160px);
 }
@@ -730,7 +748,8 @@ html.js .acc__panel[data-open="false"] {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: 96px minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: 96px minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: minmax(0, 1fr);
   grid-template-areas: "rail copy media";
   column-gap: clamp(24px, 4vw, 72px);
   padding-block: 32px 56px;
