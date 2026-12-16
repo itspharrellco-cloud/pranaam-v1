@@ -11,7 +11,7 @@ import { careersMailto, mapsUrl, site } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Company",
-  description: `${site.name} has run trucks, drivers, a workshop and a ${site.facility.size} cross-dock in ${site.city} since ${site.founded}. Careers for Class 1 and 5 tonne drivers.`,
+  description: `${site.name} started in ${site.city} in ${site.founded}. Its own trucks, drivers, workshop and a ${site.facility.size} cross-dock. Careers for Class 1 and 5 tonne drivers.`,
   alternates: { canonical: "/company" },
   openGraph: { url: "/company" },
 };

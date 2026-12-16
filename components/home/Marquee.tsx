@@ -30,7 +30,7 @@ export function Marquee() {
               </div>
             </div>
           </div>
-          <div className="marquee__band relative -mt-2 bg-ink text-paper md:absolute md:top-0 md:mt-0" style={{ transform: "rotate(3deg)" }} data-band="2">
+          <div className="marquee__band relative -mt-2 bg-ink text-paper lg:absolute lg:top-0 lg:mt-0" style={{ transform: "rotate(3deg)" }} data-band="2">
             <div className="marquee__track py-5 md:py-7" data-track>
               <div className="flex" aria-hidden="true" data-copy>
                 <Items dark />

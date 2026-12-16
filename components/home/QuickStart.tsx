@@ -41,8 +41,8 @@ export function QuickStart() {
   return (
     <section className="theme-mist border-b border-line" aria-labelledby={`${id}-t`}>
       <div className="wrap py-8 md:py-10">
-        <form action="/services" method="get" onSubmit={onSubmit} className="grid gap-4 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end md:gap-5">
-          <h2 id={`${id}-t`} className="label md:col-span-4">
+        <form action="/services" method="get" onSubmit={onSubmit} className="grid gap-4 md:grid-cols-2 md:items-end md:gap-5 lg:grid-cols-[1fr_1fr_1fr_auto]">
+          <h2 id={`${id}-t`} className="label md:col-span-2 lg:col-span-4">
             Quick start
           </h2>
           <div className="field">

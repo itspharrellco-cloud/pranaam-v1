@@ -709,6 +709,15 @@ html.js .acc__panel[data-open="false"] {
    Pinned process. "is-staged" is added from JS on desktop only;
    without it the steps are a readable vertical list.
    ------------------------------------------------------------------ */
+/* Desktop only: the mobile accordion takes over below 768px */
+.process {
+  display: none;
+}
+@media (min-width: 768px) {
+  .process {
+    display: block;
+  }
+}
 .process__rail,
 .process__bar {
   display: none;

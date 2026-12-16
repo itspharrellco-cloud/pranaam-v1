@@ -12,7 +12,7 @@ export function SplitHero() {
       </h1>
       <div className="hero-split">
         {home.hero.map((p, i) => (
-          <Link key={p.href} href={p.href} className={`hero-panel theme-${p.theme}`} aria-label={`${p.title}: ${p.line}`}>
+          <Link key={p.href} href={p.href} className={`hero-panel theme-${p.theme}`}>
             <Photo
               name={p.image}
               decorative

@@ -74,7 +74,7 @@ export function ProcessStage({ children, count }: { children: ReactNode; count: 
   );
 
   return (
-    <div ref={ref} className="process relative hidden md:block">
+    <div ref={ref} className="process relative">
       {children}
     </div>
   );
