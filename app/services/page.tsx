@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/sections/PageHero";
 import { JumpLinks } from "@/components/services/JumpLinks";
 import { ConsultForm } from "@/components/services/ConsultForm";
-import { ScrambleLabel } from "@/components/motion/ScrambleLabel";
+import { Label } from "@/components/ui/Label";
 import { Photo } from "@/components/ui/Photo";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { services } from "@/content/copy";
@@ -28,12 +28,12 @@ export default function ServicesPage() {
         const flip = i % 2 === 1;
         return (
           <section key={b.id} id={b.id} className={`${themes[i]} section-y`} aria-labelledby={`${b.id}-title`}>
-            <div className="wrap grid gap-10 md:grid-cols-12 md:items-center md:gap-8">
-              <div className={`md:col-span-6 ${flip ? "md:order-2 md:col-start-7" : ""}`}>
-                <Photo name={b.image} sizes="(min-width: 768px) 48vw, 100vw" cut={flip ? "tl" : "br"} cutSize={48} className="aspect-[4/3]" />
+            <div className="wrap grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-8">
+              <div className={`lg:col-span-6 ${flip ? "lg:order-2 lg:col-start-7" : ""}`}>
+                <Photo name={b.image} sizes="(min-width: 1024px) 48vw, 100vw" className="aspect-[4/3]" />
               </div>
-              <div className={`md:col-span-5 ${flip ? "md:order-1" : "md:col-start-8"}`}>
-                <ScrambleLabel text={`0${i + 1} / ${b.label}`} />
+              <div className={`lg:col-span-5 ${flip ? "lg:order-1" : "lg:col-start-8"}`}>
+                <Label text={`0${i + 1} / ${b.label}`} />
                 <h2 id={`${b.id}-title`} className="display t-section mt-5">
                   {b.title}
                 </h2>
@@ -58,10 +58,10 @@ export default function ServicesPage() {
         );
       })}
 
-      <section id="consult" className="theme-mist dots section-y" aria-labelledby="consult-title">
+      <section id="consult" className="theme-mist section-y" aria-labelledby="consult-title">
         <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
-            <ScrambleLabel text={consult.label} />
+            <Label text={consult.label} />
             <h2 id="consult-title" className="display t-section mt-5">
               {consult.title}
             </h2>

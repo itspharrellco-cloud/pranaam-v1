@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Roll } from "@/components/ui/Roll";
 import { Arrow } from "@/components/ui/ButtonLink";
 import { QUICKSTART_KEY } from "@/components/home/QuickStart";
 import { LEAD_META_KEY } from "@/components/Tracking";
@@ -199,8 +200,7 @@ export function ConsultForm() {
       method="post"
       noValidate
       onSubmit={onSubmit}
-      className="bg-paper p-6 md:p-10 cut-br"
-      style={{ ["--cut" as string]: "32px" }}
+      className="rounded-card bg-paper p-6 md:p-10"
       aria-labelledby="consult-title"
     >
       <p className="text-sm text-muted">All fields are required unless marked optional.</p>
@@ -315,7 +315,7 @@ export function ConsultForm() {
 
       <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
         <button type="submit" className="btn" disabled={sending} aria-disabled={sending}>
-          <span>{sending ? "Sending…" : CTA_LABEL}</span>
+          <Roll text={sending ? "Sending…" : CTA_LABEL} />
           <Arrow className="btn__arrow" />
         </button>
         <p className="text-sm text-muted" aria-live="polite">

@@ -1,18 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Hanken_Grotesk, Geist_Mono } from "next/font/google";
+import { Archivo, Inter } from "next/font/google";
 import "./globals.css";
 
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { PageWipe } from "@/components/motion/PageWipe";
 import { Tracking } from "@/components/Tracking";
 import { JsonLd } from "@/components/JsonLd";
 import { allowIndexing, site, siteUrl } from "@/content/site";
 
-const outfit = Outfit({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-outfit" });
-const hanken = Hanken_Grotesk({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-hanken" });
-const geistMono = Geist_Mono({ subsets: ["latin"], weight: ["400"], variable: "--font-geist-mono" });
+// Archivo with its width axis, so headings can use the expanded cut (font-stretch: 125%).
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -43,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-CA"
-      className={`${outfit.variable} ${hanken.variable} ${geistMono.variable} antialiased`}
+      className={`${archivo.variable} ${inter.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -60,7 +59,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <JsonLd />
         <SmoothScroll />
-        <PageWipe />
         <Tracking />
       </body>
     </html>

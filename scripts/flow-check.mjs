@@ -20,7 +20,7 @@ for (const [label, vp] of [["desktop", { width: 1280, height: 800 }], ["mobile",
   await page.getByLabel("Pickup city").first().fill("Calgary");
   await page.getByLabel("Delivery city").first().fill("Red Deer");
   await page.getByLabel("Service").first().selectOption("Cross-dock");
-  await page.getByRole("button", { name: "Book a freight consult" }).first().click();
+  await page.getByRole("button", { name: "Continue" }).first().click();
   await page.waitForURL("**/services#consult");
   await page.waitForTimeout(1200);
   const url = page.url();
@@ -33,10 +33,10 @@ for (const [label, vp] of [["desktop", { width: 1280, height: 800 }], ["mobile",
   check(`${label}: consult form prefilled`, form.pickup === "Calgary" && form.delivery === "Red Deer" && form.service === "Cross-dock", JSON.stringify(form));
   const land = await page.evaluate(() => {
     const t = document.getElementById("consult").getBoundingClientRect().top;
-    const nav = document.querySelector(".nav__bar").getBoundingClientRect().bottom;
+    const nav = document.querySelector(".nav").getBoundingClientRect().bottom;
     return { top: Math.round(t), navBottom: Math.round(nav) };
   });
-  check(`${label}: #consult lands below the fixed nav`, land.top >= land.navBottom - 2 && land.top < land.navBottom + 160, JSON.stringify(land));
+  check(`${label}: #consult lands below the sticky nav`, land.top >= land.navBottom - 2 && land.top < land.navBottom + 160, JSON.stringify(land));
   await page.screenshot({ path: `${out}/${label}-consult-landing.png` });
 
   // 2. Cross-page anchor from another page
@@ -60,7 +60,7 @@ for (const [label, vp] of [["desktop", { width: 1280, height: 800 }], ["mobile",
   const land4 = await page.evaluate(() => ({ top: Math.round(document.getElementById("local").getBoundingClientRect().top), hash: location.hash }));
   check(`${label}: jump link #local`, land4.top > 0 && land4.top < 300 && land4.hash === "#local", JSON.stringify(land4));
 
-  // 5. Page wipe never blocks: navigate and click straight away
+  // 5. Navigate from the main nav (desktop) or the mobile menu
   await page.goto(base + "/", { waitUntil: "networkidle" });
   const t0 = Date.now();
   if (label === "desktop") await page.locator('.nav a[href="/company"]').first().click();
@@ -71,8 +71,6 @@ for (const [label, vp] of [["desktop", { width: 1280, height: 800 }], ["mobile",
   await page.waitForURL("**/company");
   await page.getByRole("heading", { level: 1 }).waitFor();
   check(`${label}: navigation to /company`, true, `${Date.now() - t0}ms`);
-  const wipeBlocks = await page.evaluate(() => getComputedStyle(document.querySelector(".page-wipe")).pointerEvents);
-  check(`${label}: page wipe ignores pointer`, wipeBlocks === "none");
   check(`${label}: no page errors`, errors.length === 0, errors.join(" | "));
   await page.close();
 }

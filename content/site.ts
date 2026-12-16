@@ -78,7 +78,7 @@ export const nav = [
   { href: "/services", label: "Services" },
 ] as const;
 
-export const CTA_LABEL = "Book a freight consult";
+export const CTA_LABEL = "Book a consult";
 export const CTA_HREF = "/services#consult";
 
 /** Options for the service select (quick start bar and consult form). */

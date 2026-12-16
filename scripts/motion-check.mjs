@@ -1,4 +1,4 @@
-// Screenshots the viewport at scroll positions to check scroll-driven motion.
+// Screenshots the home page at scroll positions to check motion and the sticky nav.
 // Usage: node scripts/motion-check.mjs [baseUrl] [outDir]
 import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
@@ -15,35 +15,35 @@ await page.goto(base + "/", { waitUntil: "networkidle" });
 await page.waitForTimeout(600);
 
 const shot = async (name) => page.screenshot({ path: `${out}/${name}.png` });
-await shot("00-top");
-
-// Scroll with the wheel so Lenis drives it like a real visitor.
-const processTop = await page.evaluate(() => {
-  const el = document.querySelector(".process");
-  return el ? el.getBoundingClientRect().top + window.scrollY : 0;
-});
 const scrollTo = async (y) => {
   await page.evaluate((y) => window.scrollTo(0, y), y);
   await page.waitForTimeout(900);
 };
-await scrollTo(120);
-await shot("01-nav-compact");
-await scrollTo(processTop - 500);
-await shot("02-statement");
-for (const [i, f] of [0.05, 0.45, 0.8, 1.3].entries()) {
-  await scrollTo(processTop + f * 800);
-  await shot(`03-process-${i}`);
-}
-const info = await page.evaluate(() => ({
-  staged: document.querySelector(".process")?.classList.contains("is-staged"),
-  pinSpacer: !!document.querySelector(".pin-spacer"),
-  lenis: document.documentElement.classList.contains("lenis"),
+const top = (sel) => page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top + window.scrollY, sel);
+
+await shot("00-top");
+await scrollTo(400);
+const nav = await page.evaluate(() => ({
+  stuck: Math.round(document.querySelector(".nav").getBoundingClientRect().top),
+  scrolled: document.querySelector(".nav").dataset.scrolled,
 }));
-const marquee = await page.evaluate(() => document.querySelector(".marquee__band")?.getBoundingClientRect().top + window.scrollY);
-await scrollTo(marquee - 300);
-await shot("04-marquee");
+await shot("01-nav-sticky");
+for (const [i, sel] of ["#what-title", "#process-title", ".tabs__list"].entries()) {
+  await scrollTo((await top(sel)) - 200);
+  await shot(`0${i + 2}-section`);
+}
+// Tabs: switch with the keyboard
+await page.locator('[role="tab"]').first().focus();
+await page.keyboard.press("ArrowRight");
+await page.waitForTimeout(400);
+const tab = await page.evaluate(() => ({
+  selected: document.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
+  visiblePanels: [...document.querySelectorAll('[role="tabpanel"]')].filter((p) => getComputedStyle(p).display !== "none").length,
+}));
+await shot("05-tab-2");
 await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
 await page.waitForTimeout(1200);
-await shot("05-footer");
+await shot("06-footer");
+const info = { nav, tab, lenis: await page.evaluate(() => document.documentElement.classList.contains("lenis")) };
 console.log(JSON.stringify(info), errors.length ? "ERRORS: " + errors.join(" | ") : "no console errors");
 await browser.close();

@@ -109,7 +109,7 @@ The site pushes these events to `window.dataLayer` (Google Tag Manager compatibl
 
 | Event | When | Parameters |
 |---|---|---|
-| `cta_click` | Any "Book a freight consult" link or the quick start button | `cta_location`, `page` |
+| `cta_click` | Any "Book a consult" link or the quick start button | `cta_location`, `page` |
 | `phone_click` | Any `tel:` link | `location` |
 | `whatsapp_click` | Any WhatsApp link | `location` |
 | `consult_submit` | Only after the server confirms the email was sent | `service`, `role` |
@@ -118,10 +118,9 @@ No tag manager or analytics script is installed yet. Add one (and update the pri
 
 ## Motion and accessibility
 
-- All motion follows `prefers-reduced-motion: reduce`: no smooth scrolling, pinning, marquee movement, scramble or wipes; all content is shown in its final state.
-- Below 768px the process section is an accordion; nothing is pinned.
+- All motion follows `prefers-reduced-motion: reduce`: no smooth scrolling and no fades; all content is shown in its final state.
+- The service tabs on Home follow the WAI-ARIA tabs pattern (arrow keys, Home, End). Without JavaScript every panel is shown and the tab row is hidden.
 - All content is in the server-rendered HTML. Hidden start states are set by JavaScript (`html.js` class or GSAP), never in base CSS, so the site reads fully without JavaScript.
-- The moving service list has a pause button (WCAG 2.2.2) and pauses on hover and focus.
 
 ## QA scripts
 
@@ -130,11 +129,11 @@ With a production server running (`npm run build && npm start`):
 | Script | What it checks |
 |---|---|
 | `node scripts/qa.mjs` | Every page at 375, 768, 1280 and 1920px: sideways scroll, one h1, console errors. Full-page screenshots go to `qa-output/`. |
-| `node scripts/flow-check.mjs` | Quick start hand-off, cross-page anchors (`/services#consult`), jump links, page wipe never blocking. |
+| `node scripts/flow-check.mjs` | Quick start hand-off, cross-page anchors (`/services#consult`), jump links, landing below the sticky nav. |
 | `node scripts/reduced-check.mjs` | Reduced motion: no Lenis, no pinning, nothing hidden. |
 | `node scripts/a11y-check.mjs` | axe-core WCAG A/AA scan of every page, keyboard focus visibility, mobile menu focus trap. |
 | `node scripts/form-check.mjs` | Form: empty, invalid, server failure states, honeypot, no-JS post, rate limit. Run on a freshly started server (the rate limit counts its requests). |
-| `node scripts/motion-check.mjs` | Viewport screenshots through the scroll motion. |
+| `node scripts/motion-check.mjs` | Sticky nav, service tabs by keyboard, smooth scrolling, console errors. |
 
 Playwright's browser is needed once: `npx playwright install chromium`.
 

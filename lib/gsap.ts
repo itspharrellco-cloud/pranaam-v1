@@ -2,9 +2,14 @@
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import { CustomEase } from "gsap/CustomEase";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, useGSAP);
+
+/** Same curve as --ease in globals.css: slow start, long soft landing. */
+export const EASE_BRAND = CustomEase.create("brand", "0.625, 0.05, 0, 1");
 
 export const EASE = "power4.out"; // close to cubic-bezier(0.22, 1, 0.36, 1)
 gsap.defaults({ ease: EASE });
@@ -34,4 +39,4 @@ export function inViewport(el: Element) {
   return r.top < window.innerHeight && r.bottom > 0;
 }
 
-export { gsap, ScrollTrigger, useGSAP };
+export { gsap, ScrollTrigger, SplitText, useGSAP };
