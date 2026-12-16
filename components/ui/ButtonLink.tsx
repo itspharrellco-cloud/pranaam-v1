@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Roll } from "@/components/ui/Roll";
 
 type Props = {
   href: string;
@@ -14,11 +15,21 @@ type Props = {
   className?: string;
 };
 
-export function Arrow({ className = "" }: { className?: string }) {
+function ArrowSvg() {
   return (
-    <svg className={className} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 16 16" fill="none" focusable="false">
       <path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" strokeWidth="1.8" />
     </svg>
+  );
+}
+
+/** Arrow that slides out to the right while a second one slides in, on hover or focus of its link. */
+export function Arrow({ className = "" }: { className?: string }) {
+  return (
+    <span className={`arrow ${className}`} aria-hidden="true">
+      <ArrowSvg />
+      <ArrowSvg />
+    </span>
   );
 }
 
@@ -28,7 +39,7 @@ export function ButtonLink({ href, children, variant = "solid", size = "md", arr
     .join(" ");
   const inner = (
     <>
-      <span>{children}</span>
+      {typeof children === "string" ? <Roll text={children} /> : <span>{children}</span>}
       {arrow && <Arrow className="btn__arrow" />}
     </>
   );

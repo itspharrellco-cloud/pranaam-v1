@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { Roll } from "@/components/ui/Roll";
 import { images } from "@/content/images";
 import { CTA_HREF, CTA_LABEL, nav, site } from "@/content/site";
 import { startScroll, stopScroll } from "@/lib/lenis";
@@ -123,7 +124,7 @@ export function Nav() {
                 className="nav__link"
                 aria-current={isCurrent(item.href) ? "page" : undefined}
               >
-                {item.label}
+                <Roll text={item.label} />
               </Link>
             ))}
           </nav>
@@ -141,7 +142,7 @@ export function Nav() {
             aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
           >
-            Menu
+            <Roll text="Menu" />
           </button>
         </div>
 
@@ -168,16 +169,20 @@ export function Nav() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  style={{ "--i": i } as CSSProperties}
                   onClick={() => close(false)}
                   aria-current={isCurrent(item.href) ? "page" : undefined}
-                  className="display flex items-baseline gap-4 border-b border-line-dark py-5 text-[clamp(2rem,9vw,3.5rem)] text-paper aria-[current=page]:text-purple-tint"
+                  className="menu-item display flex items-baseline gap-4 border-b border-line-dark py-5 text-[clamp(2rem,9vw,3.5rem)] text-paper aria-[current=page]:text-purple-tint"
                 >
                   <span className="mono text-xs text-muted-dark">0{i + 1}</span>
                   {item.label}
                 </Link>
               ))}
             </nav>
-            <div className="wrap mt-auto flex flex-col gap-6 pt-10 pb-[max(32px,env(safe-area-inset-bottom))]">
+            <div
+              className="menu-item wrap mt-auto flex flex-col gap-6 pt-10 pb-[max(32px,env(safe-area-inset-bottom))]"
+              style={{ "--i": nav.length } as CSSProperties}
+            >
               <ButtonLink href={CTA_HREF} size="lg" cta="mobile-menu">
                 {CTA_LABEL}
               </ButtonLink>

@@ -21,10 +21,13 @@
   --purple-tint: #cf7db8; /* text on ink 6.6:1 */
   --danger: #b3261e;
 
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-hover: 200ms;
-  --t-layout: 400ms;
-  --t-reveal: 700ms;
+  /* Motion. One main curve: slow start, long soft landing. */
+  --ease: cubic-bezier(0.625, 0.05, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-hover: 300ms; /* colour changes */
+  --t-move: 600ms; /* hover movement: letter roll, arrows, underlines, button fill */
+  --t-layout: 500ms; /* accordion, nav */
+  --t-reveal: 900ms; /* entrances */
 
   --gutter: clamp(20px, 3.5vw, 48px);
   --max: 1320px;
@@ -252,6 +255,10 @@ html.lenis body {
    Buttons
    ------------------------------------------------------------------ */
 .btn {
+  --btn-bg: var(--accent);
+  --btn-bg-hover: var(--accent-hover);
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -263,23 +270,35 @@ html.lenis body {
   font-size: 0.9375rem;
   line-height: 1.2;
   color: var(--on-accent);
-  background: var(--accent);
+  background: transparent;
   border: 0;
   border-radius: var(--radius-sm);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--t-hover) var(--ease), color var(--t-hover) var(--ease), box-shadow var(--t-hover) var(--ease);
+  transition: color var(--t-hover) ease;
 }
-.btn:hover {
-  background: var(--accent-hover);
+/* The fill is its own layer, so on hover it can pull in from the edges */
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--btn-bg);
+  transition: inset var(--t-move) var(--ease), background-color var(--t-hover) ease;
 }
-.btn__arrow {
-  display: inline-block;
-  transition: transform var(--t-hover) var(--ease);
+.btn:focus-visible::before {
+  background-color: var(--btn-bg-hover);
 }
-.btn:hover .btn__arrow {
-  transform: translateX(3px);
+@media (hover: hover) {
+  .btn:not([disabled]):hover::before {
+    inset: 2px;
+    background-color: var(--btn-bg-hover);
+  }
+  .btn--outline:not([disabled]):hover::before {
+    inset: 4px;
+  }
 }
 .btn--sm {
   min-height: 44px;
@@ -290,29 +309,110 @@ html.lenis body {
   font-size: 1rem;
 }
 .btn--outline {
+  --btn-bg: transparent;
+  --btn-bg-hover: color-mix(in srgb, var(--fg) 12%, transparent);
   color: var(--fg);
-  background: transparent;
   box-shadow: inset 0 0 0 1px currentColor;
-}
-.btn--outline:hover {
-  background: color-mix(in srgb, var(--fg) 10%, transparent);
 }
 .btn[disabled] {
   cursor: progress;
   opacity: 0.7;
 }
-
-/* Text links */
-.link {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  transition: text-decoration-color var(--t-hover) var(--ease), color var(--t-hover) var(--ease);
+@media (forced-colors: active) {
+  .btn {
+    border: 1px solid ButtonText;
+  }
 }
-.link:hover {
-  text-decoration-color: currentColor;
+
+/* Letter roll (components/ui/Roll.tsx). The copy below each letter is a text-shadow. */
+.roll__vis {
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.3;
+  vertical-align: top;
+}
+.roll__vis > span {
+  display: inline-block;
+  white-space: pre;
+  text-shadow: 0 1.3em currentColor;
+  transform: translateY(0) rotate(0.001deg);
+  transition: transform var(--t-move) var(--ease);
+  transition-delay: calc(var(--i, 0) * 10ms);
+}
+:is(a, button):not([disabled]):focus-visible .roll__vis > span {
+  transform: translateY(-1.3em) rotate(0.001deg);
+}
+@media (hover: hover) {
+  :is(a, button):not([disabled]):hover .roll__vis > span {
+    transform: translateY(-1.3em) rotate(0.001deg);
+  }
+}
+
+/* Arrow swap (Arrow in components/ui/ButtonLink.tsx): one slides out, the next slides in */
+.arrow {
+  display: inline-grid;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+}
+.arrow > svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  transition: transform var(--t-move) var(--ease);
+}
+.arrow > svg + svg {
+  transform: translateX(-110%);
+}
+:is(a, button):focus-visible .arrow > svg:first-child {
+  transform: translateX(110%);
+}
+:is(a, button):focus-visible .arrow > svg + svg {
+  transform: none;
+}
+@media (hover: hover) {
+  :is(a, button):hover .arrow > svg:first-child {
+    transform: translateX(110%);
+  }
+  :is(a, button):hover .arrow > svg + svg {
+    transform: none;
+    transition-delay: 60ms;
+  }
+}
+
+/* Text links: a faint resting underline; on hover a solid one sweeps in
+   from the left and leaves to the right. .ul is the same line on a child span. */
+.link,
+.ul,
+.topbar a {
+  color: inherit;
+  text-decoration: none;
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(color-mix(in srgb, currentColor 40%, transparent), color-mix(in srgb, currentColor 40%, transparent));
+  background-repeat: no-repeat;
+  background-size: 0% 1px, 100% 1px;
+  background-position: 100% 100%, 0 100%;
+  padding-bottom: 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size var(--t-move) var(--ease), color var(--t-hover) ease;
+}
+.topbar a {
+  background-size: 0% 1px, 0% 1px;
+}
+.link:is(:hover, :focus-visible),
+.topbar a:is(:hover, :focus-visible),
+a:is(:hover, :focus-visible) .ul {
+  background-size: 100% 1px, 100% 1px;
+  background-position: 0 100%, 0 100%;
+}
+@media (forced-colors: active) {
+  .link,
+  .ul {
+    text-decoration: underline;
+  }
 }
 .link-accent {
   display: inline-flex;
@@ -321,16 +421,11 @@ html.lenis body {
   min-height: 44px;
   color: var(--accent-ink);
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.35em;
-  transition: color var(--t-hover) var(--ease);
+  text-decoration: none;
+  transition: color var(--t-hover) ease;
 }
 .link-accent:hover {
   color: var(--fg);
-}
-.link-accent:hover .btn__arrow {
-  transform: translateX(3px);
 }
 
 /* ------------------------------------------------------------------
@@ -409,10 +504,10 @@ html.lenis body {
   z-index: -2;
 }
 .tile__media img {
-  transition: transform 700ms var(--ease);
+  transition: transform 1.2s var(--ease);
 }
 .tile:is(:hover, :focus-visible) .tile__media img {
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 .tile::after {
   content: "";
@@ -420,12 +515,6 @@ html.lenis body {
   inset: 0;
   z-index: -1;
   background: linear-gradient(180deg, rgb(15 17 21 / 0) 30%, rgb(15 17 21 / 0.9) 100%);
-}
-.tile .btn__arrow {
-  transition: transform var(--t-hover) var(--ease);
-}
-.tile:is(:hover, :focus-visible) .btn__arrow {
-  transform: translateX(6px);
 }
 
 /* Visually hidden */
@@ -464,14 +553,6 @@ html.lenis body {
   color: var(--paper);
   font-size: 13px;
 }
-.topbar a {
-  color: inherit;
-  text-decoration: none;
-}
-.topbar a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
 .nav {
   position: sticky;
   top: 0;
@@ -497,6 +578,12 @@ html.lenis body {
 .nav__logo img {
   height: 48px;
   width: auto;
+  transform-origin: left center;
+  transition: transform var(--t-layout) var(--ease);
+}
+/* Scrolled: the logo settles a size down; the bar keeps its height, so nothing below moves */
+.nav[data-scrolled="true"] .nav__logo img {
+  transform: scale(0.86);
 }
 .nav__link {
   position: relative;
@@ -518,12 +605,13 @@ html.lenis body {
   height: 2px;
   background: var(--purple);
   transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--t-hover) var(--ease);
+  transform-origin: right;
+  transition: transform var(--t-move) var(--ease);
 }
-.nav__link:hover::after,
+.nav__link:is(:hover, :focus-visible)::after,
 .nav__link[aria-current="page"]::after {
   transform: scaleX(1);
+  transform-origin: left;
 }
 .nav__link[aria-current="page"] {
   font-weight: 700;
@@ -599,6 +687,19 @@ html.lenis body {
 }
 html.js .tabs__list {
   display: flex;
+  position: relative;
+}
+/* Sliding indicator under the selected tab (position set by ServiceTabs) */
+.tabs__ink {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--w, 0px);
+  height: 3px;
+  background: var(--purple);
+  transform: translateX(var(--x, 0px));
+  transition: transform var(--t-move) var(--ease), width var(--t-move) var(--ease);
+  pointer-events: none;
 }
 .tabs__panel {
   display: grid;
@@ -628,15 +729,39 @@ html.js .tabs__panel[data-active="false"] {
 .tabs__tab[aria-selected="true"] {
   color: var(--ink);
   font-weight: 700;
-  border-bottom-color: var(--purple);
 }
-.tabs__panel[data-active="true"] .tabs__media img {
-  animation: tab-in var(--t-reveal) var(--ease);
+@media (forced-colors: active) {
+  .tabs__tab[aria-selected="true"] {
+    border-bottom-color: Highlight;
+  }
+  .tabs__ink {
+    display: none;
+  }
 }
+/* Panel change: the photo wipes open from the left, the text rises in order */
+html.js .tabs__panel[data-active="true"] .tabs__media img {
+  animation: tab-in var(--t-reveal) var(--ease) both;
+}
+html.js .tabs__panel[data-active="true"] .tabs__body > * {
+  animation: rise 700ms var(--ease-out) both;
+}
+.tabs__body > :nth-child(2) { animation-delay: 60ms; }
+.tabs__body > :nth-child(3) { animation-delay: 120ms; }
+.tabs__body > :nth-child(4) { animation-delay: 180ms; }
 @keyframes tab-in {
   from {
+    clip-path: inset(0 100% 0 0);
+    transform: scale(1.08);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+@keyframes rise {
+  from {
     opacity: 0;
-    transform: scale(1.03);
+    transform: translateY(16px);
   }
 }
 
@@ -658,6 +783,10 @@ html.js .acc__panel[data-open="false"] {
 }
 .acc__toggle-icon {
   position: relative;
+  transition: transform var(--t-layout) var(--ease), background-color var(--t-hover) ease, color var(--t-hover) ease;
+}
+[aria-expanded="true"] .acc__toggle-icon {
+  transform: rotate(180deg);
 }
 .acc__toggle-icon::before,
 .acc__toggle-icon::after {
@@ -792,6 +921,78 @@ select.input {
 }
 
 /* ------------------------------------------------------------------
+   Mobile menu: the panel wipes down, then the links rise one by one
+   ------------------------------------------------------------------ */
+#mobile-menu {
+  animation: menu-in var(--t-move) var(--ease) both;
+}
+#mobile-menu .menu-item {
+  animation: rise 700ms var(--ease-out) both;
+  animation-delay: calc(180ms + var(--i, 0) * 60ms);
+}
+@keyframes menu-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ------------------------------------------------------------------
+   How it works: a progress line that fills as the section scrolls by
+   (driven by ScrollMotion; without JS the plain ink line shows)
+   ------------------------------------------------------------------ */
+.process-track {
+  display: none;
+}
+@media (min-width: 768px) {
+  .process-track {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--ink);
+  }
+  .process-track__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--purple);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
+  }
+  .process-track__head {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: calc(var(--p, 0) * 100%);
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    background: var(--purple);
+  }
+  [data-process][data-live="true"] .process-track {
+    background: var(--line);
+  }
+  [data-process][data-live="true"] .process-track__head {
+    display: block;
+  }
+  [data-process][data-live="true"] .step-num {
+    color: color-mix(in srgb, var(--ink) 22%, transparent);
+    transition: color var(--t-move) var(--ease);
+  }
+  [data-process][data-live="true"] li[data-on="true"] .step-num {
+    color: var(--accent-ink);
+  }
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------
    Reduced motion: everything in its final state, no transitions
    ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
@@ -799,7 +1000,9 @@ select.input {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }

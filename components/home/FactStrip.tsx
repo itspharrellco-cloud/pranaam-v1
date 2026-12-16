@@ -8,7 +8,19 @@ export function FactStrip() {
         {home.facts.map((f) => (
           <div key={f.label} className="fact">
             <dt className="text-[0.9375rem] text-fg-muted">{f.label}</dt>
-            <dd className="display text-[clamp(1.75rem,0.8rem+1.6vw,2.5rem)]">{f.value}</dd>
+            <dd className="display text-[clamp(1.75rem,0.8rem+1.6vw,2.5rem)]">
+              {/^\d{1,3}(,\d{3})+$/.test(f.value) ? (
+                // Counts up once on scroll (ScrollMotion); screen readers get the final number only
+                <>
+                  <span className="sr-only">{f.value}</span>
+                  <span className="tnum" aria-hidden="true" data-count>
+                    {f.value}
+                  </span>
+                </>
+              ) : (
+                f.value
+              )}
+            </dd>
           </div>
         ))}
       </dl>

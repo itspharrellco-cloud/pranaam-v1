@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Photo } from "@/components/ui/Photo";
 import { Arrow, ButtonLink } from "@/components/ui/ButtonLink";
 import { home } from "@/content/copy";
@@ -15,7 +15,24 @@ export function ServiceTabs() {
   const { items, title, label, more, details } = home.services;
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const ink = useRef<HTMLSpanElement>(null);
   const id = useId();
+
+  // Slide the indicator under the selected tab; re-measure when the row resizes (fonts, viewport).
+  useLayoutEffect(() => {
+    const tab = tabs.current[active];
+    const bar = ink.current;
+    const list = tab?.parentElement;
+    if (!tab || !bar || !list) return;
+    const place = () => {
+      bar.style.setProperty("--x", `${tab.offsetLeft}px`);
+      bar.style.setProperty("--w", `${tab.offsetWidth}px`);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(list);
+    return () => ro.disconnect();
+  }, [active]);
 
   function onKeyDown(e: KeyboardEvent) {
     const last = items.length - 1;
@@ -42,7 +59,7 @@ export function ServiceTabs() {
             </h2>
           </div>
           <Link href="/services" className="link-accent">
-            {more}
+            <span className="ul">{more}</span>
             <Arrow className="btn__arrow" />
           </Link>
         </div>
@@ -71,6 +88,7 @@ export function ServiceTabs() {
               {it.title}
             </button>
           ))}
+          <span ref={ink} className="tabs__ink" aria-hidden="true" />
         </div>
 
         <div className="flex flex-col gap-16">
@@ -84,7 +102,7 @@ export function ServiceTabs() {
               className="tabs__panel items-center gap-8 md:grid-cols-2 md:gap-[clamp(28px,4vw,64px)]"
             >
               <Photo name={it.image} reveal={false} sizes="(min-width: 768px) 46vw, 100vw" className="tabs__media aspect-[16/10]" />
-              <div className="flex flex-col items-start gap-5">
+              <div className="tabs__body flex flex-col items-start gap-5">
                 <p className="label label--plain">
                   {String(i + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
                 </p>
@@ -95,7 +113,7 @@ export function ServiceTabs() {
                     {CTA_LABEL}
                   </ButtonLink>
                   <Link href={it.href} className="link-accent">
-                    {details}
+                    <span className="ul">{details}</span>
                     <span className="sr-only">: {it.title}</span>
                     <Arrow className="btn__arrow" />
                   </Link>

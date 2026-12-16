@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/Label";
 import { Photo } from "@/components/ui/Photo";
 import { Frame } from "@/components/ui/Frame";
 import { ButtonLink, Arrow } from "@/components/ui/ButtonLink";
+import { Roll } from "@/components/ui/Roll";
 import { company } from "@/content/copy";
 import { careersMailto, mapsUrl, site } from "@/content/site";
 
@@ -112,7 +113,7 @@ export default function CompanyPage() {
                 <h3 className="t-sub">{role}</h3>
                 <a href={careersMailto(role)} className="btn btn--outline btn--sm self-start sm:self-auto">
                   <span>
-                    {careers.button}
+                    <Roll text={careers.button} />
                     <span className="sr-only"> for {role}</span>
                   </span>
                   <Arrow className="btn__arrow" />

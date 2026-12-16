@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useRef, type FormEvent } from "react";
 import { Arrow } from "@/components/ui/ButtonLink";
+import { Roll } from "@/components/ui/Roll";
 import { home } from "@/content/copy";
 import { CTA_HREF, serviceOptions } from "@/content/site";
 import { track } from "@/lib/analytics";
@@ -79,7 +80,7 @@ export function QuickStart() {
         </select>
       </div>
       <button type="submit" className="btn btn--lg mt-1 w-full">
-        <span>{q.submit}</span>
+        <Roll text={q.submit} />
         <Arrow className="btn__arrow" />
       </button>
       <p className="text-sm text-fg-muted">{q.next}</p>

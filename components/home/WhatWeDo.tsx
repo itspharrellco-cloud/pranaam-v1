@@ -13,7 +13,7 @@ function PhotoTile({ item, className }: { item: HeroItem; className: string }) {
       </div>
       <h3 className="display t-card flex items-center gap-4">
         {item.title}
-        <Arrow className="btn__arrow h-7 w-7" />
+        <Arrow className="h-7 w-7" />
       </h3>
       <p className="mt-3 max-w-[44ch] text-white/85">{item.line}</p>
       <ul className="mt-4 flex flex-wrap gap-2" aria-label="Includes">
@@ -42,7 +42,7 @@ export function WhatWeDo() {
             </h2>
           </div>
           <Link href="/services" className="link-accent">
-            {what.more}
+            <span className="ul">{what.more}</span>
             <Arrow className="btn__arrow" />
           </Link>
         </div>
@@ -58,7 +58,7 @@ export function WhatWeDo() {
             <div>
               <p className="display text-[clamp(2.5rem,2rem+1.5vw,3.25rem)]">{local.value}</p>
               <p className="mt-3 text-[1.0625rem]">{local.text}</p>
-              <Arrow className="btn__arrow mt-5 h-6 w-6 group-hover:translate-x-1.5" />
+              <Arrow className="mt-5 h-6 w-6" />
             </div>
           </Link>
 

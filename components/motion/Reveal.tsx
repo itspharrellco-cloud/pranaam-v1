@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, inViewport, isInitialLoad, MQ, useGSAP } from "@/lib/gsap";
+import { gsap, inViewport, isInitialLoad, MQ, useGSAP } from "@/lib/gsap"; // registers the "brand" ease
 
 /**
- * Fades an image in with a slight 1.06 -> 1 settle, once, as it enters.
+ * Opens an image from its centre (clip-path inset) while the photo settles
+ * from 1.2 to 1, once, as it enters.
  * The hidden start state is set here, from JS, and only when motion is allowed.
  */
 export function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -21,11 +22,11 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
         if (!el.getClientRects().length) return;
         if (isInitialLoad() && inViewport(el)) return;
         const img = el.querySelector("img");
-        gsap.set(el, { opacity: 0 });
-        if (img) gsap.set(img, { scale: 1.06 });
-        const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 90%", toggleActions: "play none none none" } });
-        tl.to(el, { opacity: 1, duration: 0.8, ease: "power2.out" });
-        if (img) tl.to(img, { scale: 1, duration: 1.2, ease: "power3.out" }, 0);
+        gsap.set(el, { clipPath: "inset(14% 14% 14% 14%)" });
+        if (img) gsap.set(img, { scale: 1.2 });
+        const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none none" } });
+        tl.to(el, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, ease: "brand", clearProps: "clipPath" });
+        if (img) tl.to(img, { scale: 1, duration: 1.4, ease: "power3.out", clearProps: "transform" }, 0);
       });
       return () => mm.revert();
     },
