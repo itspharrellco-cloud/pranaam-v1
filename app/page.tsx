@@ -7,6 +7,7 @@ import { ServiceTabs } from "@/components/home/ServiceTabs";
 import { Certifications, Testimonials } from "@/components/sections/Conditional";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { site } from "@/content/site";
+import { ScrollMotion } from "@/components/motion/ScrollMotion";
 
 export const metadata: Metadata = {
   title: { absolute: `${site.name} | Trucking and cross-docking in Calgary` },
@@ -26,6 +27,7 @@ export default function HomePage() {
       <Testimonials />
       <Certifications />
       <CtaBand id="home-cta" />
+      <ScrollMotion />
     </>
   );
 }

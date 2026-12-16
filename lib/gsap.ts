@@ -25,13 +25,21 @@ export function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia(MQ.reduce).matches;
 }
 
+let firstPath: string | null = null;
+let navigated = false;
+
 /**
- * True while the first page load is still hydrating. Components that mount
- * during this window and are already on screen skip their entrance, so the
- * server-rendered content never flashes away and back.
+ * True until the visitor moves to another page in the app. Motion skips
+ * entrances for what is already on screen on the first page load, so the
+ * server-rendered content never flashes away and back; after a client-side
+ * page change, entrances play.
  */
 export function isInitialLoad() {
-  return typeof document !== "undefined" && document.documentElement.dataset.ready !== "true";
+  if (typeof window === "undefined") return true;
+  const here = window.location.pathname;
+  firstPath ??= here;
+  if (here !== firstPath) navigated = true;
+  return !navigated;
 }
 
 export function inViewport(el: Element) {

@@ -9,6 +9,7 @@ import { ButtonLink, Arrow } from "@/components/ui/ButtonLink";
 import { Roll } from "@/components/ui/Roll";
 import { company } from "@/content/copy";
 import { careersMailto, mapsUrl, site } from "@/content/site";
+import { ScrollMotion } from "@/components/motion/ScrollMotion";
 
 export const metadata: Metadata = {
   title: "Company",
@@ -125,6 +126,7 @@ export default function CompanyPage() {
       </section>
 
       <CtaBand id="company-cta" />
+      <ScrollMotion />
     </>
   );
 }

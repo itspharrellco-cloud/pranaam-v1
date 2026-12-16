@@ -50,11 +50,6 @@ export function SmoothScroll() {
     if (!reduce.matches) start();
     reduce.addEventListener("change", onReduceChange);
 
-    // Mark hydration as done (components use this to skip entrance on first paint).
-    const readyTimer = window.setTimeout(() => {
-      document.documentElement.dataset.ready = "true";
-    }, 0);
-
     // Re-measure once web fonts have loaded, then re-align any hash target.
     document.fonts?.ready.then(() => {
       ScrollTrigger.refresh();
@@ -82,7 +77,6 @@ export function SmoothScroll() {
     document.addEventListener("click", onClick, true);
 
     return () => {
-      window.clearTimeout(readyTimer);
       reduce.removeEventListener("change", onReduceChange);
       document.removeEventListener("click", onClick, true);
       stop();

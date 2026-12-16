@@ -7,6 +7,7 @@ import { Photo } from "@/components/ui/Photo";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { services } from "@/content/copy";
 import { CTA_HREF, CTA_LABEL, fullAddress, mapsUrl, site } from "@/content/site";
+import { ScrollMotion } from "@/components/motion/ScrollMotion";
 
 export const metadata: Metadata = {
   title: "Services and contact",
@@ -109,6 +110,7 @@ export default function ServicesPage() {
           </div>
         </div>
       </section>
+      <ScrollMotion />
     </>
   );
 }
