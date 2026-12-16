@@ -1,26 +1,945 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Design tokens
+   Purple and yellow re-sampled from public/images/logo.jpg
+   (mean of brand pixels: purple #A14186, yellow #EAE71D).
+   ------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #140e13;
+  --ink-2: #221820;
+  --paper: #ffffff;
+  --mist: #f4f2f4;
+  --line: #d9d3d8;
+  --line-dark: #3d3039;
+  --muted: #665b63;
+  --muted-dark: #b9aeb6;
+  --purple: #a14186;
+  --purple-deep: #7e2c67;
+  --yellow: #eae71d;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-hover: 200ms;
+  --t-layout: 400ms;
+  --t-reveal: 700ms;
+
+  --gutter: clamp(20px, 4vw, 56px);
+  --max: 1440px;
+  --nav-h: 72px;
+  --nav-top: 16px;
+  --anchor-offset: calc(var(--nav-top) + var(--nav-h) + 24px);
+
+  /* One grade for every photo so placeholders and real photos read as a set */
+  --photo-grade: saturate(0.82);
+
+  /* Per-section theme (light by default) */
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --fg-muted: var(--muted);
+  --hair: var(--line);
+  --accent: var(--purple);
+  --accent-hover: var(--purple-deep);
+  --on-accent: var(--paper);
+  --focus: var(--purple);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-paper: var(--paper);
+  --color-mist: var(--mist);
+  --color-line: var(--line);
+  --color-line-dark: var(--line-dark);
+  --color-muted: var(--muted);
+  --color-muted-dark: var(--muted-dark);
+  --color-purple: var(--purple);
+  --color-purple-deep: var(--purple-deep);
+  --color-yellow: var(--yellow);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-hair: var(--hair);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-bg: var(--bg);
+
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer components {
+/* Section themes. One accent per view: purple on light, yellow on dark. */
+.theme-light,
+.theme-mist {
+  --fg: var(--ink);
+  --fg-muted: var(--muted);
+  --hair: var(--line);
+  --accent: var(--purple);
+  --accent-hover: var(--purple-deep);
+  --on-accent: var(--paper);
+  --focus: var(--purple);
+  color: var(--fg);
+}
+.theme-light {
+  --bg: var(--paper);
+  background-color: var(--paper);
+}
+.theme-mist {
+  --bg: var(--mist);
+  background-color: var(--mist);
+}
+.theme-dark {
+  --bg: var(--ink);
+  --fg: var(--paper);
+  --fg-muted: var(--muted-dark);
+  --hair: var(--line-dark);
+  --accent: var(--yellow);
+  --accent-hover: var(--paper);
+  --on-accent: var(--ink);
+  --focus: var(--yellow);
+  background-color: var(--ink);
+  color: var(--fg);
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.5;
+  overflow-x: clip;
+}
+[id] {
+  scroll-margin-top: var(--anchor-offset);
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--purple);
+  color: var(--paper);
+}
+.theme-dark ::selection {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------
+   Type
+   ------------------------------------------------------------------ */
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.t-hero {
+  font-size: clamp(2.75rem, 1.55rem + 5.6vw, 6rem);
+}
+.t-section {
+  font-size: clamp(2rem, 1.45rem + 2.6vw, 3.5rem);
+}
+.t-statement {
+  font-size: clamp(1.75rem, 1.3rem + 2.1vw, 3rem);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+.t-sub {
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.t-lead {
+  font-size: clamp(1.0625rem, 0.98rem + 0.45vw, 1.375rem);
+  line-height: 1.45;
+}
+
+/* Mono label with a 6px accent square */
+.label {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg);
+}
+.label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: var(--accent);
+}
+.label--plain::before {
+  content: none;
+}
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------
+   Layout helpers
+   ------------------------------------------------------------------ */
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section-y {
+  padding-block: clamp(72px, 10vw, 160px);
+}
+.section-y-sm {
+  padding-block: clamp(56px, 7vw, 112px);
+}
+
+/* ------------------------------------------------------------------
+   Chamfered corners. --cut sets the size.
+   ------------------------------------------------------------------ */
+.cut-br {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut, 24px)), calc(100% - var(--cut, 24px)) 100%, 0 100%);
+}
+.cut-bl {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut, 24px) 100%, 0 calc(100% - var(--cut, 24px)));
+}
+.cut-tr {
+  clip-path: polygon(0 0, calc(100% - var(--cut, 24px)) 0, 100% var(--cut, 24px), 100% 100%, 0 100%);
+}
+.cut-tl {
+  clip-path: polygon(var(--cut, 24px) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut, 24px));
+}
+
+/* ------------------------------------------------------------------
+   Buttons. The shape is drawn on ::before so the focus outline on the
+   element itself is never clipped.
+   ------------------------------------------------------------------ */
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 22px 0 24px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--on-accent);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  transition: color var(--t-hover) var(--ease);
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  transition: background-color var(--t-hover) var(--ease);
+}
+.btn:hover::before {
+  background: var(--accent-hover);
+}
+.theme-dark .btn:hover {
+  color: var(--ink);
+}
+.btn__arrow {
+  display: inline-block;
+  transition: transform var(--t-hover) var(--ease);
+}
+.btn:hover .btn__arrow {
+  transform: translateX(4px);
+}
+.btn--sm {
+  min-height: 44px;
+  padding: 0 16px 0 18px;
+  font-size: 0.9375rem;
+  gap: 10px;
+}
+.btn--outline {
+  color: var(--fg);
+}
+.btn--outline::before {
+  background: var(--fg);
+}
+.btn--outline::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  background: var(--bg);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11.4px), calc(100% - 11.4px) 100%, 0 100%);
+  transition: background-color var(--t-hover) var(--ease);
+}
+.btn--outline:hover {
+  color: var(--on-accent);
+}
+.btn--outline:hover::before,
+.btn--outline:hover::after {
+  background: var(--accent);
+}
+.theme-dark .btn--outline:hover {
+  color: var(--ink);
+}
+.btn[disabled] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* Text link with underline */
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--accent);
+  transition: text-decoration-color var(--t-hover) var(--ease), text-decoration-thickness var(--t-hover) var(--ease);
+}
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+.theme-light .link,
+.theme-mist .link {
+  text-decoration-color: currentColor;
+}
+
+/* ------------------------------------------------------------------
+   Tags: outlined chamfer (outer shape + inset inner shape)
+   ------------------------------------------------------------------ */
+.tag {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 6px 14px 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--fg);
+  transition: color var(--t-hover) var(--ease);
+}
+.tag::before,
+.tag::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  transition: background-color var(--t-hover) var(--ease);
+}
+.tag::before {
+  inset: 0;
+  background: var(--fg-muted);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+.tag::after {
+  inset: 1px;
+  background: var(--bg);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9.6px), calc(100% - 9.6px) 100%, 0 100%);
+}
+.tag--filled {
+  color: var(--on-accent);
+}
+.tag--filled::before,
+.tag--filled::after {
+  background: var(--accent);
+}
+
+/* Square controls (44px touch target) */
+.sq {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  color: var(--on-accent);
+  background: var(--accent);
+  transition: background-color var(--t-hover) var(--ease), color var(--t-hover) var(--ease);
+}
+.sq--outline {
+  background: transparent;
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--fg-muted);
+}
+
+/* ------------------------------------------------------------------
+   Framed panel: thin line, 10px accent squares on the corners
+   ------------------------------------------------------------------ */
+.frame {
+  position: relative;
+  border: 1px solid var(--hair);
+}
+.frame > .frame__c {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.frame > .frame__c:nth-of-type(1) { top: -5.5px; left: -5.5px; }
+.frame > .frame__c:nth-of-type(2) { top: -5.5px; right: -5.5px; }
+.frame > .frame__c:nth-of-type(3) { bottom: -5.5px; left: -5.5px; }
+.frame > .frame__c:nth-of-type(4) { bottom: -5.5px; right: -5.5px; }
+
+/* Dot grid */
+.dots {
+  background-image: radial-gradient(circle at center, var(--dot, rgb(20 14 19 / 0.14)) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+.theme-dark.dots,
+.theme-dark .dots {
+  --dot: rgb(255 255 255 / 0.11);
+}
+
+/* Photos: one consistent grade */
+.photo {
+  filter: var(--photo-grade);
+}
+
+/* Visually hidden */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  z-index: 100;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+  outline-color: var(--yellow);
+}
+
+/* ------------------------------------------------------------------
+   Navigation
+   ------------------------------------------------------------------ */
+.nav {
+  position: fixed;
+  top: var(--nav-top);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding-inline: 16px;
+  pointer-events: none;
+}
+.nav__bar {
+  pointer-events: auto;
+  margin-inline: auto;
+  max-width: 100%;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 12px 0 20px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  transition: max-width var(--t-layout) var(--ease);
+}
+.nav__logo {
+  position: relative;
+  display: block;
+  flex: none;
+  height: 44px;
+  width: 158px;
+  transition: width var(--t-layout) var(--ease);
+}
+.nav__logo-full,
+.nav__logo-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 44px;
+  width: auto;
+  transition: opacity var(--t-layout) var(--ease), transform var(--t-layout) var(--ease);
+}
+.nav__logo-mark {
+  opacity: 0;
+  transform: translateY(6px);
+}
+@media (min-width: 1024px) {
+  .nav[data-compact="true"] .nav__bar {
+    max-width: 80%;
+  }
+  .nav[data-compact="true"] .nav__logo {
+    width: 44px;
+  }
+  .nav[data-compact="true"] .nav__logo-full {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  .nav[data-compact="true"] .nav__logo-mark {
+    opacity: 1;
+    transform: none;
+  }
+}
+.nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav__link::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
+  height: 2px;
+  background: var(--purple);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--t-hover) var(--ease);
+}
+.nav__link:hover::after,
+.nav__link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+/* ------------------------------------------------------------------
+   Split hero (CSS-only interaction, works without JS)
+   ------------------------------------------------------------------ */
+.hero-split {
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 768px) {
+  .hero-split {
+    flex-direction: row;
+    height: clamp(640px, 100svh, 1080px);
+  }
+}
+.hero-panel {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--bg);
+  padding: calc(var(--nav-top) + var(--nav-h) + 20px) var(--gutter) clamp(24px, 3vw, 44px);
+  transition: flex-grow var(--t-layout) var(--ease);
+}
+.hero-panel + .hero-panel {
+  padding-top: clamp(24px, 3vw, 44px);
+}
+@media (min-width: 768px) {
+  .hero-panel + .hero-panel {
+    padding-top: calc(var(--nav-top) + var(--nav-h) + 20px);
+  }
+}
+.hero-panel:focus-visible {
+  outline-offset: -6px;
+}
+.hero-panel__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  --cut: 40px;
+}
+@media (min-width: 768px) {
+  .hero-panel__media {
+    aspect-ratio: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+.hero-panel__media img {
+  transition: transform var(--t-reveal) var(--ease);
+}
+.hero-panel__body {
+  padding-top: clamp(20px, 2.4vw, 36px);
+}
+.hero-panel__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: transform var(--t-layout) var(--ease);
+}
+.hero-panel__line {
+  margin-top: 12px;
+  color: var(--fg-muted);
+  max-width: 34ch;
+  transition: opacity var(--t-layout) var(--ease), transform var(--t-layout) var(--ease);
+}
+.hero-panel__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.hero-panel .sq {
+  transition: transform var(--t-layout) var(--ease), background-color var(--t-hover) var(--ease);
+}
+@media (min-width: 768px) {
+  .hero-panel:is(:hover, :focus-visible) {
+    flex-grow: 1.12;
+  }
+}
+.hero-panel:is(:hover, :focus-visible) .hero-panel__media img {
+  transform: scale(1.04);
+}
+.hero-panel:is(:hover, :focus-visible) .hero-panel__title {
+  transform: translateY(-6px);
+}
+.hero-panel:is(:hover, :focus-visible) .sq {
+  transform: rotate(-45deg);
+}
+.hero-panel:is(:hover, :focus-visible) .tag {
+  color: var(--on-accent);
+}
+.hero-panel:is(:hover, :focus-visible) .tag::before,
+.hero-panel:is(:hover, :focus-visible) .tag::after {
+  background: var(--accent);
+}
+/* The description line rests hidden only for pointer users with JS on.
+   Touch, no-JS and reduced-motion visitors always see it. */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  html.js .hero-panel__line {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  html.js .hero-panel:is(:hover, :focus-visible) .hero-panel__line {
+    opacity: 1;
+    transform: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------
+   Accordion: grid-template-rows 0fr -> 1fr
+   ------------------------------------------------------------------ */
+.acc__panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--t-layout) var(--ease);
+}
+.acc__panel > .acc__inner {
+  overflow: hidden;
+  min-height: 0;
+}
+/* Collapsed state applies only once JS is running */
+html.js .acc__panel[data-open="false"] {
+  grid-template-rows: 0fr;
+}
+.acc__toggle-icon {
+  position: relative;
+}
+.acc__toggle-icon::before,
+.acc__toggle-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 2px;
+  margin: -1px 0 0 -7px;
+  background: currentColor;
+  transition: transform var(--t-layout) var(--ease);
+}
+.acc__toggle-icon::after {
+  transform: rotate(90deg);
+}
+[aria-expanded="true"] .acc__toggle-icon::after {
+  transform: rotate(0deg);
+}
+
+/* ------------------------------------------------------------------
+   Pinned process. "is-staged" is added from JS on desktop only;
+   without it the steps are a readable vertical list.
+   ------------------------------------------------------------------ */
+.process__rail,
+.process__bar {
+  display: none;
+}
+.process:not(.is-staged) .process__head {
+  padding-top: clamp(72px, 10vw, 160px);
+}
+.process:not(.is-staged) .process__stage {
+  padding-bottom: clamp(48px, 6vw, 96px);
+}
+.process.is-staged {
+  height: 100svh;
+  min-height: 640px;
+  display: flex;
+  flex-direction: column;
+}
+.process.is-staged .process__head {
+  padding-top: calc(var(--nav-top) + var(--nav-h) + 32px);
+}
+.process.is-staged .process__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-areas: "rail copy media";
+  column-gap: clamp(24px, 4vw, 72px);
+  padding-block: 32px 56px;
+}
+.process.is-staged .process__rail {
+  grid-area: rail;
+  display: flex;
+}
+.process.is-staged .process__steps {
+  display: contents;
+}
+.process.is-staged .process__step {
+  display: contents;
+}
+.process.is-staged .process__copy {
+  grid-area: copy;
+  align-self: center;
+}
+.process.is-staged .process__media {
+  grid-area: media;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.process.is-staged .process__num {
+  display: none;
+}
+.process.is-staged .process__bar {
+  display: block;
+}
+
+/* ------------------------------------------------------------------
+   Marquee
+   ------------------------------------------------------------------ */
+.marquee__band {
+  overflow: hidden;
+  width: 112%;
+  margin-left: -6%;
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+/* ------------------------------------------------------------------
+   Form
+   ------------------------------------------------------------------ */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.field__label {
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+.field__label .req {
+  color: var(--muted);
+  font-weight: 400;
+}
+.input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #8c8089;
+  border-radius: 0;
+  transition: border-color var(--t-hover) var(--ease), box-shadow var(--t-hover) var(--ease);
+}
+.input:hover {
+  border-color: var(--ink);
+}
+.input:focus-visible {
+  outline: none;
+  border-color: var(--purple);
+  box-shadow: 0 0 0 2px var(--purple);
+}
+.input[aria-invalid="true"] {
+  border-color: #b3261e;
+  box-shadow: inset 3px 0 0 #b3261e;
+}
+textarea.input {
+  min-height: 120px;
+  resize: vertical;
+}
+select.input {
+  appearance: none;
+  padding-right: 44px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+.field__error {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  color: #b3261e;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.field__error::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: #b3261e;
+  transform: translateY(-1px);
+}
+.check {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.check input {
+  appearance: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border: 1px solid #8c8089;
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.check input::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--purple);
+  transform: scale(0);
+  transition: transform var(--t-hover) var(--ease);
+}
+.check input:checked::after {
+  transform: scale(1);
+}
+.check input:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+.check input[aria-invalid="true"] {
+  border-color: #b3261e;
+}
+
+/* ------------------------------------------------------------------
+   Page change wipe
+   ------------------------------------------------------------------ */
+.page-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--ink);
+  pointer-events: none;
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+/* ------------------------------------------------------------------
+   Reduced motion: everything in its final state, no transitions
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .page-wipe {
+    display: none;
+  }
+}
+
+/* Services accordion image stack: the active image wipes in over the previous one */
+.svc-img {
+  clip-path: inset(0 0 0 100%);
+  z-index: 0;
+}
+.svc-img[data-state="prev"] {
+  clip-path: inset(0);
+  z-index: 1;
+}
+.svc-img[data-state="active"] {
+  clip-path: inset(0);
+  z-index: 2;
+  transition: clip-path var(--t-reveal) var(--ease);
+}
+.svc-img[data-state="active"] img {
+  animation: svc-scale var(--t-reveal) var(--ease);
+}
+@keyframes svc-scale {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+/* Services: sections under the sticky jump bar need extra anchor offset */
+@media (min-width: 768px) {
+  .jump ~ section[id] {
+    scroll-margin-top: calc(var(--anchor-offset) + 56px);
+  }
+}
+.jump ul::-webkit-scrollbar {
+  display: none;
+}
 }
