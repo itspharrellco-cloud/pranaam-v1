@@ -943,6 +943,9 @@ select.input {
    How it works: a progress line that fills as the section scrolls by
    (driven by ScrollMotion; without JS the plain ink line shows)
    ------------------------------------------------------------------ */
+.step-num {
+  color: var(--accent-ink);
+}
 .process-track {
   display: none;
 }

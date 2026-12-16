@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { CTA_HREF, CTA_LABEL, site } from "@/content/site";
+import { ScrollMotion } from "@/components/motion/ScrollMotion";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -29,6 +30,7 @@ export default function NotFound() {
           </a>
         </p>
       </div>
+      <ScrollMotion />
     </section>
   );
 }

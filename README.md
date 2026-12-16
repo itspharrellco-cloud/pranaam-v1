@@ -118,7 +118,16 @@ No tag manager or analytics script is installed yet. Add one (and update the pri
 
 ## Motion and accessibility
 
-- All motion follows `prefers-reduced-motion: reduce`: no smooth scrolling and no fades; all content is shown in its final state.
+Motion vocabulary (tokens in `app/globals.css`, scroll motion in `components/motion/ScrollMotion.tsx`):
+
+- One main curve, `--ease: cubic-bezier(0.625, 0.05, 0, 1)` (registered in GSAP as `"brand"`), with 300ms for colour, 600ms for hover movement and about 1s for entrances.
+- Buttons: the letters roll up on hover (`components/ui/Roll.tsx`) and the fill pulls in from the edges. Arrows slide out and a second one slides in.
+- Text links: a faint resting underline; a solid one sweeps in from the left and leaves to the right.
+- Scroll: display headings rise line by line from behind a mask (GSAP SplitText, reverted afterwards). Photos open from the centre. The 20,000 sq ft figure counts up. The How it works line fills with scroll. The home hero photo drifts slightly.
+- Tabs: a sliding indicator; on a change the photo wipes open and the text rises in order. The mobile menu wipes down and its links rise one by one.
+- `ScrollMotion` is rendered at the end of each page, not in the layout, so it only touches markup that has already hydrated.
+
+- All motion follows `prefers-reduced-motion: reduce`: no smooth scrolling, no entrances, no count-up and no delays; all content is shown in its final state.
 - The service tabs on Home follow the WAI-ARIA tabs pattern (arrow keys, Home, End). Without JavaScript every panel is shown and the tab row is hidden.
 - All content is in the server-rendered HTML. Hidden start states are set by JavaScript (`html.js` class or GSAP), never in base CSS, so the site reads fully without JavaScript.
 

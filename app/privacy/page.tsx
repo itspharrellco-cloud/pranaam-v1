@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Label } from "@/components/ui/Label";
 import { site } from "@/content/site";
+import { ScrollMotion } from "@/components/motion/ScrollMotion";
 
 /*
  * DRAFT: NEEDS CLIENT AND LEGAL REVIEW BEFORE LAUNCH.
@@ -84,6 +85,7 @@ export default function PrivacyPage() {
           </div>
         </div>
       </div>
+      <ScrollMotion />
     </section>
   );
 }

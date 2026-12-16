@@ -22,7 +22,7 @@ export function HowItWorks() {
           <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
             {steps.map((s, i) => (
               <li key={s.title} data-step className="flex flex-col gap-4 border-t-2 border-ink pt-6 md:border-t-0">
-                <p className="step-num display text-[3.5rem] text-accent-ink" aria-hidden="true">
+                <p className="step-num display text-[3.5rem]" aria-hidden="true">
                   {String(i + 1).padStart(2, "0")}
                 </p>
                 <h3 className="text-[1.375rem] font-bold">
